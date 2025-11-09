@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>All-in-One Financial Calculators</title>
+  <meta name="description" content="Accessible, responsive, single-file page with investment, loan, retirement and tax calculators." />
+  <style>
+    :root{
+      --bg: #0f172a;           /* slate-900 */
+      --panel: #111827;        /* gray-900 */
+      --panel-2: #0b1220;      /* darker */
+      --text: #e5e7eb;         /* gray-200 */
+      --muted: #9ca3af;        /* gray-400 */
+      --brand: #06b6d4;        /* cyan-500 */
+      --brand-2:#22d3ee;       /* cyan-400 */
+      --accent:#a78bfa;        /* violet-400 */
+      --warn: #f59e0b;
+      --danger:#ef4444;
+      --ok:    #22c55e;
+      --ring:  #22d3ee55;
+      --card:  #0b1220;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --focus: 0 0 0 3px var(--ring);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text); background: radial-gradient(1200px 800px at 10% -10%, #0b1220, transparent), radial-gradient(1200px 800px at 110% -10%, #0b1220, transparent), var(--bg);
+    }
+
+    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); background: #0f172aCC; border-bottom: 1px solid #1f2937; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+
+    .title-row{ display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+    h1{ font-size: clamp(1.4rem, 2vw + 1rem, 2rem); margin: .4rem 0; letter-spacing: .3px; }
+    .subtitle{ color: var(--muted); font-size: .95rem; }
+
+    .tabs{ margin: 1rem 0; display:flex; flex-wrap: wrap; gap:.5rem; }
+    .tab-btn{
+      background: linear-gradient(180deg, #0b1220, #0b1220 60%, #0d1626);
+      border: 1px solid #1f2937; color: var(--text); padding:.6rem 1rem;
+      border-radius: 999px; cursor:pointer; transition:.2s ease; box-shadow: inset 0 1px 0 #ffffff08;
+    }
+    .tab-btn[aria-selected="true"]{ outline: none; border-color: var(--brand); color:#022c2e; background: linear-gradient(180deg, #22d3ee, #06b6d4); font-weight: 700; }
+    .tab-btn:focus-visible { box-shadow: var(--focus); }
+
+    main{ padding: 1.5rem 1rem 3rem; }
+    .grid{ display:grid; grid-template-columns: repeat(12, 1fr); gap: 1rem; }
+
+    .card{
+      grid-column: span 12; background: linear-gradient(180deg, #0d1424, #0a1020);
+      border: 1px solid #1f2937; border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: clip;
+    }
+    @media (min-width: 900px){ .card{ grid-column: span 6; } }
+    .card header{ position: initial; background: none; border: 0; }
+    .card-body{ padding: 1rem; display:grid; gap: 1rem; }
+
+    .row{ display:grid; gap:.6rem; }
+    @media (min-width:680px){ .row{ grid-template-columns: repeat(2, 1fr); gap: .8rem 1rem; } }
+
+    label{ font-size:.9rem; color: var(--muted); display:block; margin-bottom: .25rem; }
+    input, select, button{ font: inherit; }
+    input[type="number"], input[type="text"], select{
+      background: #0b1220; color: var(--text); border: 1px solid #223049; border-radius: var(--radius-sm);
+      padding: .65rem .8rem; width: 100%; outline: none; transition: .2s border;
+    }
+    input:focus, select:focus{ border-color: var(--brand); box-shadow: var(--focus); }
+
+    .actions{ display:flex; gap:.6rem; flex-wrap: wrap; }
+    .btn{ background: linear-gradient(180deg, #22d3ee, #06b6d4); color:#022c2e; border: 0; padding:.65rem 1rem; border-radius: 11px; cursor:pointer; font-weight: 700; }
+    .btn.secondary{ background: #0b1220; color: var(--text); border: 1px solid #223049; font-weight:600; }
+
+    .result{ background: #07101f; border: 1px dashed #28415e; padding: .8rem; border-radius: var(--radius-sm); }
+    .kv{ display:flex; justify-content: space-between; gap:1rem; padding:.4rem 0; border-bottom: 1px dotted #1f2d43; }
+    .kv:last-child{ border-bottom: 0; }
+    .kv b{ color: var(--brand-2); }
+
+    details{ background: #0b1220; border: 1px solid #223049; border-radius: var(--radius-sm); padding:.6rem .8rem; }
+    details > summary{ cursor: pointer; font-weight: 700; color: var(--brand-2); outline: none; }
+    details[open]{ border-color: var(--brand); box-shadow: var(--focus); }
+
+    table{ width: 100%; border-collapse: collapse; background: #0b1220; border: 1px solid #223049; border-radius: var(--radius-sm); overflow: hidden; }
+    th, td{ padding:.5rem .6rem; border-bottom: 1px solid #1b2740; text-align: right; }
+    th{ background:#0f192e; color: var(--muted); text-align: right; }
+    td:first-child, th:first-child{ text-align:left; }
+    caption{ text-align:left; color: var(--muted); padding:.4rem .2rem; }
+
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+
+    footer{ color: var(--muted); text-align:center; padding: 2rem 1rem; border-top:1px solid #1f2937; }
+  </style>
+</head>
+<body>
+  <header role="banner">
+    <div class="container">
+      <div class="title-row">
+        <div>
+          <h1>Financial Calculators Suite</h1>
+          <p class="subtitle">Accessible, responsive, single-file toolkit for investments, loans, retirement and taxes.</p>
+        </div>
+        <nav aria-label="Calculator categories">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-invest" id="tab-invest">📈 Investments</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-loan" id="tab-loan">🏠 Loans</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-retire" id="tab-retire">🏖️ Retirement & Goals</button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Investments Panel -->
+    <section id="panel-invest" role="tabpanel" aria-labelledby="tab-invest">
+      <div class="grid">
+        <!-- SIP Calculator -->
+        <article class="card" aria-labelledby="sip-title">
+          <header class="container"><h2 id="sip-title">SIP Calculator</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="sip-amount">Monthly investment (₹)</label>
+                <input id="sip-amount" type="number" inputmode="decimal" min="0" value="10000" />
+              </div>
+              <div>
+                <label for="sip-rate">Expected annual return (%)</label>
+                <input id="sip-rate" type="number" inputmode="decimal" min="0" step="0.01" value="12" />
+              </div>
+              <div>
+                <label for="sip-years">Investment duration (years)</label>
+                <input id="sip-years" type="number" inputmode="numeric" min="1" value="10" />
+              </div>
+              <div>
+                <label for="sip-begin">Deposit timing</label>
+                <select id="sip-begin">
+                  <option value="end">End of month (ordinary annuity)</option>
+                  <option value="begin">Beginning of month (annuity-due)</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="sip-calc">Calculate</button>
+              <button class="btn secondary" id="sip-reset">Reset</button>
+            </div>
+            <div class="result" id="sip-result" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- Mutual Fund Calculator (Lump-sum and SIP modes) -->
+        <article class="card" aria-labelledby="mf-title">
+          <header class="container"><h2 id="mf-title">Mutual Fund Calculator</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="mf-mode">Mode</label>
+                <select id="mf-mode" aria-controls="mf-dynamic">
+                  <option value="lump">Lump-sum</option>
+                  <option value="sip">SIP</option>
+                </select>
+              </div>
+              <div id="mf-dynamic" class="row" style="grid-column: span 2;"></div>
+              <div>
+                <label for="mf-rate">Expected annual return (%)</label>
+                <input id="mf-rate" type="number" inputmode="decimal" min="0" step="0.01" value="12" />
+              </div>
+              <div>
+                <label for="mf-years">Duration (years)</label>
+                <input id="mf-years" type="number" inputmode="numeric" min="1" value="10" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="mf-calc">Calculate</button>
+              <button class="btn secondary" id="mf-reset">Reset</button>
+            </div>
+            <div class="result" id="mf-result" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- Compound Interest -->
+        <article class="card" aria-labelledby="ci-title">
+          <header class="container"><h2 id="ci-title">Compound Interest</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="ci-principal">Principal (₹)</label>
+                <input id="ci-principal" type="number" min="0" value="100000" />
+              </div>
+              <div>
+                <label for="ci-rate">Annual interest rate (%)</label>
+                <input id="ci-rate" type="number" min="0" step="0.01" value="8" />
+              </div>
+              <div>
+                <label for="ci-years">Years</label>
+                <input id="ci-years" type="number" min="1" value="10" />
+              </div>
+              <div>
+                <label for="ci-times">Compounds per year</label>
+                <input id="ci-times" type="number" min="1" value="12" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="ci-calc">Calculate</button>
+              <button class="btn secondary" id="ci-reset">Reset</button>
+            </div>
+            <div class="result" id="ci-result" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- PPF Calculator (approx.) -->
+        <article class="card" aria-labelledby="ppf-title">
+          <header class="container"><h2 id="ppf-title">PPF Calculator (Approx.)</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="ppf-yearly">Yearly contribution (₹)</label>
+                <input id="ppf-yearly" type="number" min="0" value="150000" />
+              </div>
+              <div>
+                <label for="ppf-rate">PPF interest rate (% p.a.)</label>
+                <input id="ppf-rate" type="number" min="0" step="0.01" value="7.1" />
+              </div>
+              <div>
+                <label for="ppf-years">Years (1–15)</label>
+                <input id="ppf-years" type="number" min="1" max="15" value="15" />
+              </div>
+              <div>
+                <label for="ppf-begin">Deposit timing</label>
+                <select id="ppf-begin">
+                  <option value="begin">Beginning of year</option>
+                  <option value="end">End of year</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="ppf-calc">Calculate</button>
+              <button class="btn secondary" id="ppf-reset">Reset</button>
+            </div>
+            <div class="result" id="ppf-result" aria-live="polite"></div>
+            <p class="subtitle">Note: Real PPF interest is credited monthly on the lower monthly balance; this is an approximation for planning.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Loans Panel -->
+    <section id="panel-loan" role="tabpanel" aria-labelledby="tab-loan" hidden>
+      <div class="grid">
+        <!-- EMI Calculator -->
+        <article class="card" aria-labelledby="emi-title">
+          <header class="container"><h2 id="emi-title">Loan / EMI Calculator</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="emi-amount">Loan amount (₹)</label>
+                <input id="emi-amount" type="number" min="0" value="1000000" />
+              </div>
+              <div>
+                <label for="emi-rate">Annual interest rate (%)</label>
+                <input id="emi-rate" type="number" min="0" step="0.01" value="9.5" />
+              </div>
+              <div>
+                <label for="emi-years">Tenure (years)</label>
+                <input id="emi-years" type="number" min="1" value="10" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="emi-calc">Calculate</button>
+              <button class="btn secondary" id="emi-reset">Reset</button>
+            </div>
+            <div class="result" id="emi-result" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- Home Loan with Down Payment + Amortization -->
+        <article class="card" aria-labelledby="home-title">
+          <header class="container"><h2 id="home-title">Home Loan Calculator</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="home-price">Property price (₹)</label>
+                <input id="home-price" type="number" min="0" value="8000000" />
+              </div>
+              <div>
+                <label for="home-down">Down payment (₹)</label>
+                <input id="home-down" type="number" min="0" value="1600000" />
+              </div>
+              <div>
+                <label for="home-rate">Annual interest rate (%)</label>
+                <input id="home-rate" type="number" min="0" step="0.01" value="8.5" />
+              </div>
+              <div>
+                <label for="home-years">Tenure (years)</label>
+                <input id="home-years" type="number" min="1" value="20" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="home-calc">Calculate</button>
+              <button class="btn secondary" id="home-reset">Reset</button>
+            </div>
+            <div class="result" id="home-result" aria-live="polite"></div>
+            <details>
+              <summary>Show amortization schedule</summary>
+              <div id="home-amort"></div>
+            </details>
+          </div>
+        </article>
+
+        <!-- Personal / Car Loan -->
+        <article class="card" aria-labelledby="pl-title">
+          <header class="container"><h2 id="pl-title">Personal / Car Loan</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="pl-amount">Loan amount (₹)</label>
+                <input id="pl-amount" type="number" min="0" value="500000" />
+              </div>
+              <div>
+                <label for="pl-rate">Annual interest rate (%)</label>
+                <input id="pl-rate" type="number" min="0" step="0.01" value="11.75" />
+              </div>
+              <div>
+                <label for="pl-years">Tenure (years)</label>
+                <input id="pl-years" type="number" min="1" value="5" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="pl-calc">Calculate</button>
+              <button class="btn secondary" id="pl-reset">Reset</button>
+            </div>
+            <div class="result" id="pl-result" aria-live="polite"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Retirement & Goals Panel -->
+    <section id="panel-retire" role="tabpanel" aria-labelledby="tab-retire" hidden>
+      <div class="grid">
+        <!-- Retirement Calculator -->
+        <article class="card" aria-labelledby="ret-title">
+          <header class="container"><h2 id="ret-title">Retirement Calculator</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="ret-age">Current age</label>
+                <input id="ret-age" type="number" min="18" value="30" />
+              </div>
+              <div>
+                <label for="ret-retage">Planned retirement age</label>
+                <input id="ret-retage" type="number" min="30" value="60" />
+              </div>
+              <div>
+                <label for="ret-exp">Current monthly expenses (₹)</label>
+                <input id="ret-exp" type="number" min="0" value="60000" />
+              </div>
+              <div>
+                <label for="ret-infl">Expected inflation (% p.a.)</label>
+                <input id="ret-infl" type="number" min="0" step="0.1" value="6" />
+              </div>
+              <div>
+                <label for="ret-post">Post-retirement return (% p.a.)</label>
+                <input id="ret-post" type="number" min="0" step="0.1" value="7" />
+              </div>
+              <div>
+                <label for="ret-years">Years in retirement</label>
+                <input id="ret-years" type="number" min="1" value="30" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="ret-calc">Calculate</button>
+              <button class="btn secondary" id="ret-reset">Reset</button>
+            </div>
+            <div class="result" id="ret-result" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- Gratuity Calculator (India) -->
+        <article class="card" aria-labelledby="grat-title">
+          <header class="container"><h2 id="grat-title">Gratuity Calculator</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="grat-basic">Last drawn basic + DA (₹/month)</label>
+                <input id="grat-basic" type="number" min="0" value="50000" />
+              </div>
+              <div>
+                <label for="grat-years">Years of service</label>
+                <input id="grat-years" type="number" min="5" value="7" />
+              </div>
+              <div>
+                <label for="grat-covered">Organisation covered under Gratuity Act?</label>
+                <select id="grat-covered">
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="grat-calc">Calculate</button>
+              <button class="btn secondary" id="grat-reset">Reset</button>
+            </div>
+            <div class="result" id="grat-result" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- Income Tax (India, simplified) -->
+        <article class="card" aria-labelledby="tax-title">
+          <header class="container"><h2 id="tax-title">Income Tax Calculator (India, simplified)</h2></header>
+          <div class="card-body">
+            <div class="row">
+              <div>
+                <label for="tax-income">Annual gross income (₹)</label>
+                <input id="tax-income" type="number" min="0" value="1200000" />
+              </div>
+              <div>
+                <label for="tax-deduct">Deductions (old regime, 80C etc.) (₹)</label>
+                <input id="tax-deduct" type="number" min="0" value="150000" />
+              </div>
+              <div>
+                <label for="tax-regime">Tax regime</label>
+                <select id="tax-regime">
+                  <option value="new">New regime</option>
+                  <option value="old">Old regime</option>
+                </select>
+              </div>
+              <div>
+                <label for="tax-std">Standard deduction (₹)</label>
+                <input id="tax-std" type="number" min="0" value="50000" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="tax-calc">Calculate</button>
+              <button class="btn secondary" id="tax-reset">Reset</button>
+            </div>
+            <div class="result" id="tax-result" aria-live="polite"></div>
+            <p class="subtitle">Note: Educational cess assumed at 4%. Slab rules simplified for illustration; consult official guidelines for filing.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>Built as a single-file, offline-friendly demo. No tracking, no external libraries. Keyboard-friendly and screen-reader aware.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Utilities
+    const fmtINR = (n) => new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(n || 0);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    // Tabs accessibility
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = {
+      invest: document.getElementById('panel-invest'),
+      loan: document.getElementById('panel-loan'),
+      retire: document.getElementById('panel-retire')
+    };
+    const selectTab = (id) => {
+      tabs.forEach(b => b.setAttribute('aria-selected', b.id === id ? 'true' : 'false'));
+      Object.entries(panels).forEach(([k, el]) => {
+        el.hidden = (('tab-' + k) !== id);
+      });
+    };
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => selectTab(btn.id));
+      btn.addEventListener('keydown', (e) => {
+        const idx = tabs.indexOf(btn);
+        if(e.key === 'ArrowRight'){ tabs[(idx+1)%tabs.length].focus(); }
+        if(e.key === 'ArrowLeft'){ tabs[(idx-1+tabs.length)%tabs.length].focus(); }
+      })
+    });
+
+    // Helper to set result HTML
+    function setResult(id, html){ document.getElementById(id).innerHTML = html; }
+
+    // SIP Calculator
+    function calcSIP(P, rAnnual, years, begin){
+      const r = (rAnnual/100) / 12;
+      const n = Math.round(years * 12);
+      const factor = (Math.pow(1+r, n) - 1) / r;
+      let FV = P * factor;
+      if(begin) FV *= (1 + r); // annuity due
+      const invested = P * n;
+      const interest = FV - invested;
+      return { FV, invested, interest };
+    }
+    document.getElementById('sip-calc').addEventListener('click', () =>{
+      const P = Number(document.getElementById('sip-amount').value || 0);
+      const r = Number(document.getElementById('sip-rate').value || 0);
+      const y = Number(document.getElementById('sip-years').value || 0);
+      const begin = document.getElementById('sip-begin').value === 'begin';
+      if(P<=0 || r<0 || y<=0){ setResult('sip-result', '<p>Please enter valid positive inputs.</p>'); return; }
+      const {FV, invested, interest} = calcSIP(P, r, y, begin);
+      setResult('sip-result', `
+        <div class="kv"><span>Total invested</span><b>${fmtINR(invested)}</b></div>
+        <div class="kv"><span>Total interest earned</span><b>${fmtINR(interest)}</b></div>
+        <div class="kv"><span>Future value</span><b>${fmtINR(FV)}</b></div>
+      `);
+    });
+    document.getElementById('sip-reset').addEventListener('click', () =>{
+      ['sip-amount','sip-rate','sip-years'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('sip-begin').value='end';
+      setResult('sip-result','');
+    });
+
+    // Mutual Fund: dynamic inputs
+    const mfDynamic = document.getElementById('mf-dynamic');
+    function renderMFInputs(){
+      const mode = document.getElementById('mf-mode').value;
+      if(mode === 'lump'){
+        mfDynamic.innerHTML = `
+          <div>
+            <label for="mf-lump">Lump-sum amount (₹)</label>
+            <input id="mf-lump" type="number" min="0" value="500000" />
+          </div>`;
+      } else {
+        mfDynamic.innerHTML = `
+          <div>
+            <label for="mf-sip">Monthly SIP (₹)</label>
+            <input id="mf-sip" type="number" min="0" value="10000" />
+          </div>
+          <div>
+            <label for="mf-begin">Deposit timing</label>
+            <select id="mf-begin">
+              <option value="end">End of month</option>
+              <option value="begin">Beginning of month</option>
+            </select>
+          </div>`;
+      }
+    }
+    document.getElementById('mf-mode').addEventListener('change', renderMFInputs);
+    renderMFInputs();
+    document.getElementById('mf-calc').addEventListener('click', () =>{
+      const mode = document.getElementById('mf-mode').value;
+      const rate = Number(document.getElementById('mf-rate').value||0);
+      const yrs = Number(document.getElementById('mf-years').value||0);
+      if(rate<0 || yrs<=0){ setResult('mf-result','<p>Please enter valid inputs.</p>'); return; }
+      if(mode==='lump'){
+        const principal = Number(document.getElementById('mf-lump').value||0);
+        const FV = principal * Math.pow(1 + rate/100, yrs);
+        setResult('mf-result', `
+          <div class="kv"><span>Principal</span><b>${fmtINR(principal)}</b></div>
+          <div class="kv"><span>Future value</span><b>${fmtINR(FV)}</b></div>
+          <div class="kv"><span>Interest earned</span><b>${fmtINR(FV - principal)}</b></div>
+        `);
+      } else {
+        const P = Number(document.getElementById('mf-sip').value||0);
+        const begin = (document.getElementById('mf-begin').value==='begin');
+        const {FV, invested, interest} = calcSIP(P, rate, yrs, begin);
+        setResult('mf-result', `
+          <div class="kv"><span>Total invested</span><b>${fmtINR(invested)}</b></div>
+          <div class="kv"><span>Future value</span><b>${fmtINR(FV)}</b></div>
+          <div class="kv"><span>Interest earned</span><b>${fmtINR(interest)}</b></div>
+        `);
+      }
+    });
+    document.getElementById('mf-reset').addEventListener('click', ()=>{ renderMFInputs(); setResult('mf-result',''); });
+
+    // Compound Interest
+    document.getElementById('ci-calc').addEventListener('click', () =>{
+      const P = Number(document.getElementById('ci-principal').value||0);
+      const r = Number(document.getElementById('ci-rate').value||0)/100;
+      const t = Number(document.getElementById('ci-years').value||0);
+      const m = Math.max(1, Number(document.getElementById('ci-times').value||1));
+      if(P<=0 || r<0 || t<=0){ setResult('ci-result','<p>Please enter valid inputs.</p>'); return; }
+      const FV = P * Math.pow(1 + r/m, m*t);
+      setResult('ci-result', `
+        <div class="kv"><span>Future value</span><b>${fmtINR(FV)}</b></div>
+        <div class="kv"><span>Interest earned</span><b>${fmtINR(FV - P)}</b></div>
+      `);
+    });
+    document.getElementById('ci-reset').addEventListener('click', ()=> setResult('ci-result',''));
+
+    // PPF (approx annuity)
+    document.getElementById('ppf-calc').addEventListener('click', ()=>{
+      const A = Number(document.getElementById('ppf-yearly').value||0);
+      const r = Number(document.getElementById('ppf-rate').value||0)/100;
+      const n = clamp(Number(document.getElementById('ppf-years').value||0),1,15);
+      const begin = document.getElementById('ppf-begin').value==='begin';
+      if(A<=0 || r<0 || n<=0){ setResult('ppf-result','<p>Please enter valid inputs.</p>'); return; }
+      const factor = (Math.pow(1+r, n) - 1) / r;
+      let FV = A * factor;
+      if(begin) FV *= (1 + r);
+      const invested = A * n;
+      setResult('ppf-result', `
+        <div class="kv"><span>Total deposited</span><b>${fmtINR(invested)}</b></div>
+        <div class="kv"><span>Maturity amount</span><b>${fmtINR(FV)}</b></div>
+        <div class="kv"><span>Interest</span><b>${fmtINR(FV - invested)}</b></div>
+      `);
+    });
+    document.getElementById('ppf-reset').addEventListener('click', ()=> setResult('ppf-result',''));
+
+    // EMI
+    function calcEMI(P, rateAnnual, years){
+      const r = (rateAnnual/100)/12;
+      const n = Math.round(years*12);
+      if(r === 0){
+        const emi = P / n; return { emi, total: P, interest: 0 };
+      }
+      const pow = Math.pow(1+r, n);
+      const emi = P * r * pow / (pow - 1);
+      const total = emi * n;
+      return { emi, total, interest: total - P };
+    }
+    document.getElementById('emi-calc').addEventListener('click', ()=>{
+      const P = Number(document.getElementById('emi-amount').value||0);
+      const r = Number(document.getElementById('emi-rate').value||0);
+      const y = Number(document.getElementById('emi-years').value||0);
+      if(P<=0 || r<0 || y<=0){ setResult('emi-result','<p>Please enter valid inputs.</p>'); return; }
+      const {emi, total, interest} = calcEMI(P, r, y);
+      setResult('emi-result', `
+        <div class="kv"><span>Monthly EMI</span><b>${fmtINR(emi)}</b></div>
+        <div class="kv"><span>Total payment</span><b>${fmtINR(total)}</b></div>
+        <div class="kv"><span>Total interest</span><b>${fmtINR(interest)}</b></div>
+      `);
+    });
+    document.getElementById('emi-reset').addEventListener('click', ()=> setResult('emi-result',''));
+
+    // Home Loan amortization
+    function amortization(P, rateAnnual, years){
+      const r = (rateAnnual/100)/12; const n = Math.round(years*12);
+      const {emi} = calcEMI(P, rateAnnual, years);
+      let bal = P; const rows = [];
+      for(let m=1;m<=n;m++){
+        const interest = bal * r; const principal = Math.min(emi - interest, bal);
+        bal = Math.max(0, bal - principal);
+        rows.push({ m, principal, interest, bal });
+        if(bal<=0) break;
+      }
+      return { emi, rows };
+    }
+    document.getElementById('home-calc').addEventListener('click', ()=>{
+      const price = Number(document.getElementById('home-price').value||0);
+      const down = Number(document.getElementById('home-down').value||0);
+      const r = Number(document.getElementById('home-rate').value||0);
+      const y = Number(document.getElementById('home-years').value||0);
+      const P = Math.max(0, price - down);
+      if(price<=0 || down<0 || r<0 || y<=0){ setResult('home-result','<p>Please enter valid inputs.</p>'); return; }
+      const {emi, rows} = amortization(P, r, y);
+      const total = rows.reduce((s, x)=> s + (x.principal + x.interest), 0);
+      const interest = total - P;
+      setResult('home-result', `
+        <div class="kv"><span>Loan principal</span><b>${fmtINR(P)}</b></div>
+        <div class="kv"><span>Monthly EMI</span><b>${fmtINR(emi)}</b></div>
+        <div class="kv"><span>Total interest</span><b>${fmtINR(interest)}</b></div>
+      `);
+      // Render amort table lazily
+      const cont = document.getElementById('home-amort');
+      const tbl = document.createElement('table');
+      tbl.innerHTML = `<caption>Amortization schedule</caption>
+        <thead><tr><th>Month</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody></tbody>`;
+      const tb = tbl.querySelector('tbody');
+      rows.slice(0, 600).forEach(rw=>{ // limit rendering to 600 rows for perf
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${rw.m}</td><td>${fmtINR(rw.principal)}</td><td>${fmtINR(rw.interest)}</td><td>${fmtINR(rw.bal)}</td>`;
+        tb.appendChild(tr);
+      });
+      cont.replaceChildren(tbl);
+    });
+    document.getElementById('home-reset').addEventListener('click', ()=>{ setResult('home-result',''); document.getElementById('home-amort').innerHTML=''; });
+
+    // Personal/Car Loan (same as EMI)
+    document.getElementById('pl-calc').addEventListener('click', ()=>{
+      const P = Number(document.getElementById('pl-amount').value||0);
+      const r = Number(document.getElementById('pl-rate').value||0);
+      const y = Number(document.getElementById('pl-years').value||0);
+      if(P<=0 || r<0 || y<=0){ setResult('pl-result','<p>Please enter valid inputs.</p>'); return; }
+      const {emi, total, interest} = calcEMI(P, r, y);
+      setResult('pl-result', `
+        <div class="kv"><span>Monthly EMI</span><b>${fmtINR(emi)}</b></div>
+        <div class="kv"><span>Total payment</span><b>${fmtINR(total)}</b></div>
+        <div class="kv"><span>Total interest</span><b>${fmtINR(interest)}</b></div>
+      `);
+    });
+    document.getElementById('pl-reset').addEventListener('click', ()=> setResult('pl-result',''));
+
+    // Retirement Calculator
+    document.getElementById('ret-calc').addEventListener('click', ()=>{
+      const age = Number(document.getElementById('ret-age').value||0);
+      const retAge = Number(document.getElementById('ret-retage').value||0);
+      const expNow = Number(document.getElementById('ret-exp').value||0);
+      const infl = Number(document.getElementById('ret-infl').value||0)/100;
+      const post = Number(document.getElementById('ret-post').value||0)/100;
+      const yearsRet = Number(document.getElementById('ret-years').value||0);
+      const yearsToRet = Math.max(0, retAge - age);
+      if(age<18 || retAge<=age || expNow<0 || infl<0 || post<0 || yearsRet<=0){ setResult('ret-result','<p>Please enter valid inputs.</p>'); return; }
+      const expAtRetMonthly = expNow * Math.pow(1+infl, yearsToRet);
+      const expAtRetAnnual = expAtRetMonthly * 12;
+      const real = ((1+post)/(1+infl)) - 1; // real return
+      let corpus;
+      if(Math.abs(real) < 1e-6){ corpus = expAtRetAnnual * yearsRet; }
+      else { corpus = expAtRetAnnual * (1 - Math.pow(1+real, -yearsRet)) / real; }
+      setResult('ret-result', `
+        <div class="kv"><span>Monthly expense at retirement</span><b>${fmtINR(expAtRetMonthly)}</b></div>
+        <div class="kv"><span>Estimated corpus required</span><b>${fmtINR(corpus)}</b></div>
+        <div class="kv"><span>Assumed real return</span><b>${(real*100).toFixed(2)}%</b></div>
+      `);
+    });
+    document.getElementById('ret-reset').addEventListener('click', ()=> setResult('ret-result',''));
+
+    // Gratuity (India)
+    document.getElementById('grat-calc').addEventListener('click', ()=>{
+      const basic = Number(document.getElementById('grat-basic').value||0);
+      const years = Math.floor(Number(document.getElementById('grat-years').value||0));
+      const covered = document.getElementById('grat-covered').value === 'yes';
+      if(basic<=0 || years<5){ setResult('grat-result','<p>Minimum 5 years of service required.</p>'); return; }
+      const factor = covered ? (15/26) : (15/30);
+      const gratuity = basic * factor * years;
+      setResult('grat-result', `
+        <div class="kv"><span>Estimated gratuity</span><b>${fmtINR(gratuity)}</b></div>
+      `);
+    });
+    document.getElementById('grat-reset').addEventListener('click', ()=> setResult('grat-result',''));
+
+    // Income Tax (India, simplified slabs FY 2024-25 assumption)
+    function taxNewRegime(ti){
+      // New regime slabs (assumed): 0-3L:0, 3-6L:5%, 6-9L:10%, 9-12L:15%, 12-15L:20%, >15L:30%
+      const slabs = [
+        { up: 300000, rate: 0 },
+        { up: 600000, rate: 0.05 },
+        { up: 900000, rate: 0.10 },
+        { up: 1200000, rate: 0.15 },
+        { up: 1500000, rate: 0.20 },
+        { up: Infinity, rate: 0.30 }
+      ];
+      let prev = 0, tax = 0;
+      for(const s of slabs){
+        const amt = Math.max(0, Math.min(ti, s.up) - prev);
+        tax += amt * s.rate; prev = s.up; if(ti <= s.up) break;
+      }
+      return tax;
+    }
+    function taxOldRegime(ti){
+      // Old regime: 0-2.5L:0, 2.5-5L:5%, 5-10L:20%, >10L:30%
+      const slabs = [
+        { up: 250000, rate: 0 },
+        { up: 500000, rate: 0.05 },
+        { up: 1000000, rate: 0.20 },
+        { up: Infinity, rate: 0.30 }
+      ];
+      let prev = 0, tax = 0;
+      for(const s of slabs){
+        const amt = Math.max(0, Math.min(ti, s.up) - prev);
+        tax += amt * s.rate; prev = s.up; if(ti <= s.up) break;
+      }
+      return tax;
+    }
+    document.getElementById('tax-calc').addEventListener('click', ()=>{
+      const income = Number(document.getElementById('tax-income').value||0);
+      const deduct = Number(document.getElementById('tax-deduct').value||0);
+      const std = Number(document.getElementById('tax-std').value||0);
+      const regime = document.getElementById('tax-regime').value;
+      let taxable;
+      if(regime==='new'){
+        // In practice, only standard deduction is available for salaried; keep it simple
+        taxable = Math.max(0, income - std);
+        let tax = taxNewRegime(taxable);
+        // Rebate under 87A (assumed) if taxable <= 7L
+        if(taxable <= 700000) tax = 0;
+        const cess = 0.04 * tax;
+        setResult('tax-result', `
+          <div class="kv"><span>Taxable income</span><b>${fmtINR(taxable)}</b></div>
+          <div class="kv"><span>Income tax</span><b>${fmtINR(tax)}</b></div>
+          <div class="kv"><span>Health & Education Cess (4%)</span><b>${fmtINR(cess)}</b></div>
+          <div class="kv"><span>Total tax</span><b>${fmtINR(tax + cess)}</b></div>
+        `);
+      } else {
+        taxable = Math.max(0, income - std - deduct);
+        const tax = taxOldRegime(taxable);
+        const cess = 0.04 * tax;
+        setResult('tax-result', `
+          <div class="kv"><span>Taxable income</span><b>${fmtINR(taxable)}</b></div>
+          <div class="kv"><span>Income tax</span><b>${fmtINR(tax)}</b></div>
+          <div class="kv"><span>Health & Education Cess (4%)</span><b>${fmtINR(cess)}</b></div>
+          <div class="kv"><span>Total tax</span><b>${fmtINR(tax + cess)}</b></div>
+        `);
+      }
+    });
+    document.getElementById('tax-reset').addEventListener('click', ()=> setResult('tax-result',''));
+
+    // Default: focus first tab
+    selectTab('tab-invest');
+  </script>
+</body>
+</html>

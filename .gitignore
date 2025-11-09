@@ -1,0 +1,11 @@
+# Ignore OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# No build artifacts here, single-file project
+
+# Local private keys (if any copied here)
+*.pem
+*.key
